@@ -60,8 +60,9 @@
 | 2026-11-11 | 説明済み（ざっくり）: 課題から逆算して必要なもの（MySQL・データベース/テーブル・SQL・Docker・Docker Compose・Git）。Git の add / commit / branch / push / PR |
 | 2026-11-12 | ステップ 1 完了: Git 2.49.0 / Docker 29.6.2 / Docker Compose v5.3.1 を確認。Docker のクライアントとデーモン（受付係と工場）を説明。`docs/log.md`・`docs/learning.md` を作成 |
 | 2026-11-14 | ステップ 2 前半: イメージ（型）/ コンテナ（実物）を説明。`docker images` / `docker ps -a` で手元を確認（`mysql:8.4` あり、MySQL コンテナはなし）。使うイメージを **`mysql:9.7`（LTS）** に決定（`latest` は使わない） |
+| 2026-12-17 | ステップ 2 続き（クラウドの画面で実施）: `docker compose` と普通の `docker run` の違い（同じエンジン・メモを読む翻訳係）、ファイル名は `compose.yaml` が推奨、`.env` + `.gitignore` でパスワードを守る仕組み、`.env.example` を説明。理解確認 2 問とも OK（PR #4） |
 
-**次にやること**: ステップ 2 の続き。`docker-compose.yml`（箱の作り方メモ）とは何か・なぜ必要かの説明から。作業ブランチは `feat/step2-mysql-env`。
+**次にやること**: ステップ 2 の続き。本人が `compose.yaml`・`.env`・`.gitignore`（＋ `.env.example`）を自分で書く。書く前に「例 → 例の説明 → 実務」を示す。`.gitignore` は 11/11 の整理で消えているので作り直す。
 
 > 進捗を進めたら、この表に 1 行追加して commit / push すること。
 

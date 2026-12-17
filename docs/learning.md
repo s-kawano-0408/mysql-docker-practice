@@ -137,3 +137,104 @@ flowchart LR
 - 今回は **`mysql:9.7`** を使うことにした（本番環境でも選ばれやすい安定版）
 
 参考: MySQL 公式 Innovation and LTS: https://dev.mysql.com/doc/refman/26.10/en/mysql-releases.html
+
+---
+
+## ステップ 2: docker compose と普通の docker の違い（2026-12-17）
+
+### 課題から逆算すると
+
+課題(1)「Docker で MySQL のコンテナを起動する」には、Docker に次のことを伝える必要がある。
+
+- どのイメージ（型）を使うか → `mysql:9.7`
+- パスワード
+- パソコンのどの窓口（ポート）とつなぐか
+- データの保存場所
+
+伝え方は 2 通りある。
+
+- **普通の docker**（`docker run`）: 全部を 1 本の長いコマンドにして、毎回打つ
+- **docker compose**: 全部をファイル（箱の作り方メモ）に書いておき、`docker compose up -d` で読ませる
+
+### Compose は「メモを読んで翻訳する係」
+
+```mermaid
+flowchart LR
+    R["docker run ...<br/>（全部を口で伝える）"] --> E["Docker エンジン<br/>（同じ工場）"]
+    U["docker compose up -d"] --> F["compose.yaml<br/>（箱の作り方メモ）"]
+    F -- 翻訳 --> E
+```
+
+- **動いている Docker エンジンは同じ**。違うのは「口で伝えるか、メモに書くか」だけ
+- `docker compose up -d` は、**今いるフォルダの `compose.yaml` を自動で探して読む**。なので、そのフォルダで打つ
+
+### 例: 同じコンテナを 2 通りで作る（PostgreSQL の例）
+
+```bash
+# 普通の docker
+docker run -d --name my-postgres -e POSTGRES_PASSWORD=secret -p 5432:5432 -v pg-data:/var/lib/postgresql/data postgres:17
+```
+
+```yaml
+# docker compose（compose.yaml）
+services:
+  db:
+    image: postgres:17                 # ← 最後の postgres:17
+    container_name: my-postgres        # ← --name
+    environment:                       # ← -e
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:                             # ← -p
+      - "5432:5432"
+    volumes:                           # ← -v
+      - pg-data:/var/lib/postgresql/data
+
+volumes:
+  pg-data:
+```
+
+### 違いのまとめ
+
+| | 普通の docker | docker compose |
+|---|---|---|
+| 設定を書く場所 | コマンド（流れて消える） | ファイル（残る・Git で共有できる） |
+| 起動 | 長い `docker run ...` | `docker compose up -d` |
+| 止めて片付ける | `docker stop` → `docker rm` | `docker compose down` で一発 |
+| もう一度起動すると | 名前がかぶってエラー | 変わったところだけ反映 |
+| パスワード | コマンドに直接書く（履歴に残る） | `.env` から読める |
+| 複数の箱 | 1 個ずつ。通り道（ネットワーク）も自分で作る | まとめて起動。通り道は自動で、**サービス名で呼び合える** |
+
+### 実務での使われ方
+
+- `git clone` → `docker compose up -d` だけで、チーム全員が同じ環境を手元に作れる
+- Web アプリと DB をセットで起動し、アプリからは `db` のようなサービス名で DB を呼ぶ
+- `docker ps -a` で見た `g-ranche-app-db-1` は Compose が付けた名前。「プロジェクト名 + サービス名 + 番号」
+
+### 細かいけど大事なこと
+
+- ファイル名は **`compose.yaml` が今のおすすめ**。`docker-compose.yml` は昔の名前（今も読める。両方あると `compose.yaml` が優先）
+- コマンドは `docker compose`（スペース）。`docker-compose`（ハイフン）は古い書き方
+
+### パスワードを GitHub に載せない仕組み
+
+**2 つそろって初めて漏れない。**
+
+1. パスワードの本体は `.env` に書き、`compose.yaml` からは `${...}` で読むだけにする
+2. `.gitignore`（Git に無視させるファイルの一覧）に `.env` と書いておく
+
+```mermaid
+flowchart LR
+    C["compose.yaml<br/>PASSWORD: ${PASSWORD}"] -- GitHub に載る --> GH["GitHub"]
+    ENV[".env<br/>PASSWORD=本物"] -- ".gitignore で無視" --x GH
+    ENV -- 読み込み --> C
+```
+
+- `.env` を読むだけだと、`git add .` したときに `.env` も一緒に載ってしまう。だから `.gitignore` が必要
+- 実務では、値を空にした見本 **`.env.example`** を GitHub に載せる。新しく入った人はコピーして `.env` を作る
+
+### 参考リンク（2026-12-17 に開けることと内容を確認済み）
+
+- Docker 公式 Run a multi-container app with Compose（`docker run` → `compose.yaml` の流れ。題材が MySQL）: https://docs.docker.com/learn/content/run-a-multi-container-app-with-compose/
+- Docker 公式 How Compose works（ファイル名は `compose.yaml` が推奨）: https://docs.docker.com/compose/intro/compose-application-model/
+- Docker 公式 Networking in Compose（サービス名で呼び合える）: https://docs.docker.com/compose/how-tos/networking/
+- Docker 公式 Variable interpolation（`.env` から値を読む）: https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/
+- Docker 公式 `docker container run`: https://docs.docker.com/reference/cli/docker/container/run/
