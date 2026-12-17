@@ -87,3 +87,34 @@ rm .env               # 試しに作った .env を消す
 ```
 
 結果: `.gitignore` に書いた `.env` は、Git の一覧に出てこなかった。`git add .` しても GitHub に載らない。
+
+---
+
+## 2026-12-17 ステップ 2: `compose.yaml` を作る
+
+ブラウザで作業したため、本人の了承のうえで Claude が作成した。
+`docker compose config` は「compose.yaml を読んで、最終的にどういう設定になるか」を表示するコマンド。コンテナは作らない（見るだけ）。
+
+### `.env` がないとき
+
+```bash
+docker compose config
+# => WARN The "MYSQL_ROOT_PASSWORD" variable is not set. Defaulting to a blank string.
+#    （MYSQL_ROOT_PASSWORD が見つからないので、空っぽにしておくね、という警告）
+```
+
+### 仮のパスワードを渡したとき
+
+```bash
+MYSQL_ROOT_PASSWORD=dummy docker compose config
+# => environment:
+#      MYSQL_ROOT_PASSWORD: dummy     ← ${MYSQL_ROOT_PASSWORD} が値に置き換わった
+#    networks:
+#      default:
+#        name: mysql-docker-practice_default      ← 書いていないのに、通り道が自動で作られる
+#    volumes:
+#      mysql-data:
+#        name: mysql-docker-practice_mysql-data   ← 頭にプロジェクト名（フォルダ名）が付く
+```
+
+結果: 書き方の間違いはなし。`${...}` が `.env` などの値に置き換わる仕組みも確認できた。
