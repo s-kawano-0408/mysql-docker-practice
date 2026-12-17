@@ -62,3 +62,28 @@ docker ps -a
 - **`mysql:9.7`（安定版 LTS の新しいほう）を使う**
 - 検討したもの: `8.4`（手元にある安定版）/ `26.10`（いちばん新しい Innovation 版）/ `latest`
 - `latest` は「中身が変わる名札」なので使わず、バージョン番号をはっきり書く
+
+---
+
+## 2026-12-17 ステップ 2: `.gitignore` と `.env.example` を作る
+
+ブラウザ（クラウドの画面）で作業したため、本人の了承のうえで Claude がファイルを作成した。
+
+### `.gitignore` が効いているかの確認
+
+```bash
+git status --short
+# => ?? .env.example
+#    ?? .gitignore
+#    （?? = Git がまだ記録していない新しいファイル）
+
+echo test > .env      # 試しに .env を作る
+git status --short
+# => ?? .env.example
+#    ?? .gitignore
+#    （.env が一覧に出てこない = Git に無視されている）
+
+rm .env               # 試しに作った .env を消す
+```
+
+結果: `.gitignore` に書いた `.env` は、Git の一覧に出てこなかった。`git add .` しても GitHub に載らない。
