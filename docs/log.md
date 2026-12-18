@@ -62,3 +62,59 @@ docker ps -a
 - **`mysql:9.7`（安定版 LTS の新しいほう）を使う**
 - 検討したもの: `8.4`（手元にある安定版）/ `26.10`（いちばん新しい Innovation 版）/ `latest`
 - `latest` は「中身が変わる名札」なので使わず、バージョン番号をはっきり書く
+
+---
+
+## 2026-12-17 ステップ 2: `.gitignore` と `.env.example` を作る
+
+ブラウザ（クラウドの画面）で作業したため、本人の了承のうえで Claude がファイルを作成した。
+
+### `.gitignore` が効いているかの確認
+
+```bash
+git status --short
+# => ?? .env.example
+#    ?? .gitignore
+#    （?? = Git がまだ記録していない新しいファイル）
+
+echo test > .env      # 試しに .env を作る
+git status --short
+# => ?? .env.example
+#    ?? .gitignore
+#    （.env が一覧に出てこない = Git に無視されている）
+
+rm .env               # 試しに作った .env を消す
+```
+
+結果: `.gitignore` に書いた `.env` は、Git の一覧に出てこなかった。`git add .` しても GitHub に載らない。
+
+---
+
+## 2026-12-17 ステップ 2: `compose.yaml` を作る
+
+ブラウザで作業したため、本人の了承のうえで Claude が作成した。
+`docker compose config` は「compose.yaml を読んで、最終的にどういう設定になるか」を表示するコマンド。コンテナは作らない（見るだけ）。
+
+### `.env` がないとき
+
+```bash
+docker compose config
+# => WARN The "MYSQL_ROOT_PASSWORD" variable is not set. Defaulting to a blank string.
+#    （MYSQL_ROOT_PASSWORD が見つからないので、空っぽにしておくね、という警告）
+```
+
+### 仮のパスワードを渡したとき
+
+```bash
+MYSQL_ROOT_PASSWORD=dummy docker compose config
+# => environment:
+#      MYSQL_ROOT_PASSWORD: dummy     ← ${MYSQL_ROOT_PASSWORD} が値に置き換わった
+#    networks:
+#      default:
+#        name: mysql-docker-practice_default      ← 書いていないのに、通り道が自動で作られる
+#    volumes:
+#      mysql-data:
+#        name: mysql-docker-practice_mysql-data   ← 頭にプロジェクト名（フォルダ名）が付く
+```
+
+結果: 書き方の間違いはなし。`${...}` が `.env` などの値に置き換わる仕組みも確認できた。

@@ -1,0 +1,16 @@
+# 箱（コンテナ）の作り方メモ
+# このファイルがあるフォルダで `docker compose up -d` と打つと、この内容どおりにコンテナが作られる
+
+services:                       # 動かす箱の一覧
+  mysql:                        # 箱の呼び名（サービス名）。自分で決めてよい
+    image: mysql:9.7            # 使うイメージ（型）。MySQL 9.7（LTS = 長期サポート版）
+    container_name: mysql-practice   # コンテナの名前。docker exec -it mysql-practice ... で使う
+    environment:                # コンテナに渡す設定値（環境変数）
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}   # root のパスワード。値は .env から読む
+    ports:                      # パソコンとコンテナの窓口（ポート）をつなぐ
+      - "3306:3306"             # "パソコン側:コンテナ側"。3306 は MySQL の標準の窓口番号
+    volumes:                    # データの保存場所
+      - mysql-data:/var/lib/mysql   # "保存場所の名前:コンテナ内の場所"。コンテナを消してもデータが残る
+
+volumes:                        # 使う保存場所（ボリューム）の宣言
+  mysql-data:                   # 上で使った mysql-data を「作ってね」という意味

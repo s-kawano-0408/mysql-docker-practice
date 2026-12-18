@@ -238,3 +238,52 @@ flowchart LR
 - Docker 公式 Networking in Compose（サービス名で呼び合える）: https://docs.docker.com/compose/how-tos/networking/
 - Docker 公式 Variable interpolation（`.env` から値を読む）: https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/
 - Docker 公式 `docker container run`: https://docs.docker.com/reference/cli/docker/container/run/
+
+---
+
+## ステップ 2: `.gitignore` と `.env.example`（2026-12-17）
+
+### 全体図
+
+```mermaid
+flowchart LR
+    GI[".gitignore<br/>中身: .env"] -- "無視して" --> ENV
+    EX[".env.example<br/>MYSQL_ROOT_PASSWORD=（空）<br/>GitHub に載せる"] -- "cp .env.example .env" --> ENV[".env<br/>MYSQL_ROOT_PASSWORD=本物<br/>自分の PC だけ"]
+```
+
+### `.gitignore`
+
+- Git に無視させるファイルの一覧。1 行に 1 つ書く。`#` で始まる行はコメント
+- `.env` と書くと、**名前がぴったり `.env` のファイル**が Git の管理から外れる → コミットにも push にも入らない
+  - `.env` は拡張子ではなく、ファイル名そのもの
+  - `.env.example` や `local.env` は名前が違うので無視されない（`*.env` と書けば `.env` で終わるもの全部）
+- ファイル名の先頭の `.` は「隠しファイル」の印
+- 確認方法: `.env` を作って `git status` を打ち、一覧に出てこなければ無視されている
+
+### `.env` と `.env.example` の違い（キーとバリュー）
+
+| | キー（項目名） | バリュー（値） | GitHub |
+|---|---|---|---|
+| `.env.example` | 書いてある | 空 | 載せる（秘密が入っていないので安全） |
+| `.env` | 書いてある | 本物のパスワード | 載せない（自分の PC だけ） |
+
+- `.env.example` は「形（フォーマット）」を見せる見本。新しく入った人が「`.env` にはこのキーを書けばいい」と分かる
+- `MYSQL_ROOT_PASSWORD` は自分で決めた名前ではなく、MySQL 公式イメージが決めている名前
+
+### 手元の PC で `.env` を作る手順
+
+1. 見本をコピーして、名前を `.env` にする
+
+   ```bash
+   cp .env.example .env    # cp = copy。コピーしながら名前も付けられる
+   ```
+
+   - `touch .env` だと中身が空っぽのファイルになり、キーを自分で書く手間が増える
+   - `mv`（名前を変える）は使わない。見本がなくなってしまうので、**見本は残してコピーを作る**
+2. `.env` をエディタで開き、`=` の右にパスワードを書く（`=` の前後にスペースは入れない）
+   - 空のままだと、MySQL のコンテナは「パスワードが指定されていない」とエラーで止まる
+
+### 参考リンク
+
+- Docker Hub MySQL 公式イメージ（`MYSQL_ROOT_PASSWORD` の説明）: https://hub.docker.com/_/mysql
+- Docker 公式 Variable interpolation（`.env` から値を読む）: https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/
